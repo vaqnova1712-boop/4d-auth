@@ -1,0 +1,22 @@
+{
+  "name": "@vaqnova/4d-pad",
+  "version": "0.1.0",
+  "description": "4D Auth for the browser: the <fourd-pad> Klein bottle web component and a zero-dependency passkey client.",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./src/index.js" },
+    "./client": { "types": "./index.d.ts", "default": "./src/client.js" },
+    "./gesture": { "types": "./index.d.ts", "default": "./src/gesture.js" }
+  },
+  "files": ["src", "index.d.ts", "README.md", "LICENSE"],
+  "sideEffects": ["./src/index.js"],
+  "keywords": ["4d-auth", "authentication", "passkeys", "webauthn", "web-component", "klein-bottle", "transaction-signing"],
+  "author": "Vaqnova (https://vaqnova.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/vaqnova1712-boop/4d-auth#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/vaqnova1712-boop/4d-auth.git", "directory": "packages/pad" },
+  "bugs": { "url": "https://github.com/vaqnova1712-boop/4d-auth/issues" }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@vaqnova/4d-auth-next",
+  "version": "0.1.0",
+  "description": "4D Auth server for Next.js and Node: passkey + 4D key payment approval with a hash-chained ledger.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./src/index.js" }
+  },
+  "files": ["src", "index.d.ts", "postgres.sql", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.17" },
+  "dependencies": {
+    "@node-rs/argon2": "^2.0.2"
+  },
+  "keywords": ["4d-auth", "authentication", "passkeys", "webauthn", "nextjs", "transaction-signing", "argon2", "ledger"],
+  "author": "Vaqnova (https://vaqnova.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/vaqnova1712-boop/4d-auth#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/vaqnova1712-boop/4d-auth.git", "directory": "packages/next" },
+  "bugs": { "url": "https://github.com/vaqnova1712-boop/4d-auth/issues" }
+}

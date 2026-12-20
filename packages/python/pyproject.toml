@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vaqnova-4d-auth"
+version = "0.1.0"
+description = "4D Auth for Python: passkey + 4D key payment approval with a hash-chained ledger. FastAPI router included."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Vaqnova", email = "sales@vaqnova.com" }]
+keywords = ["4d-auth", "authentication", "passkeys", "webauthn", "fastapi", "django", "transaction-signing", "argon2"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Framework :: FastAPI",
+]
+dependencies = ["cryptography>=41", "argon2-cffi>=23.1"]
+
+[project.optional-dependencies]
+fastapi = ["fastapi>=0.110"]
+sql = ["sqlalchemy>=2.0"]
+all = ["fastapi>=0.110", "sqlalchemy>=2.0"]
+
+[project.urls]
+Homepage = "https://github.com/vaqnova1712-boop/4d-auth"
+Source = "https://github.com/vaqnova1712-boop/4d-auth/tree/main/packages/python"
+Issues = "https://github.com/vaqnova1712-boop/4d-auth/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fourd_auth"]

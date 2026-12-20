@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4D Authentication</title>
+<meta name="claude:search" content="A working demo of 4D Authentication, a payment-approval system where you create a secret key by turning a 4D Klein bottle through six rotation planes and tapping coloured points on its surface. The key unlocks a device signing key that approves each payment against a one-time challenge, a simulated bank server checks the signature, and approved payments are recorded in a hash-chained ledger. Plum-dark interactive wireframe canvas with rotation buttons, an attack lab and a tamper test, similar to a pattern lock, passkey or transaction-signing demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--deep:#140b18;--ink:#fff;--rose:#ff8fa3;--dusk:#8f7aa8;--card:#251530;--line:#3b2746;--mute:#cbbbd8;--ok:#7ee0a8;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;margin:0 0 .4em;line-height:1.05}
+h2{font-weight:600;font-size:clamp(24px,3vw,32px)}h3{font-weight:600;font-size:19px}
+p{margin:0 0 .8em;max-width:70ch}
+button,input{font:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.pri{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+.mute{color:var(--mute)}.small{font-size:13px;color:var(--mute)}
+code{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.msg{min-height:1.5em;margin:10px 0 0;font-size:14px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:0">
+<style>
+header h1{font-weight:300;font-size:clamp(38px,6vw,56px);letter-spacing:-.02em;margin:0}
+header .row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+#status{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+#status i{width:10px;height:10px;border-radius:50%;background:var(--dusk)}#status.ok i{background:var(--ok)}#status.bad i{background:var(--bad)}
+</style>
+<div class="wrap">
+<div class="row"><h1>4D Authentication</h1><span id="status"><i></i><span id="statusText">No 4D key yet</span></span></div>
+<p class="mute">Approve each payment with a secret gesture on a 4D Klein bottle. The gesture unlocks a device key that signs that exact payment, the bank checks it, and a hash-chained ledger keeps the record honest.</p>
+</div>
+</header>
+
+<main class="band" id="stage">
+<style>
+#stage .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){#stage .grid{grid-template-columns:minmax(0,1fr)}}
+#cv{width:100%;aspect-ratio:1;max-width:620px;display:block;margin:0 auto;touch-action:pan-y;border-radius:20px;background:radial-gradient(circle at 50% 45%,#2e1839,#1a0f1f 72%);cursor:pointer}
+.hint{text-align:center;margin:8px auto 12px}
+#pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:620px;margin:0 auto}
+#pad button{padding:0;font-size:14px;font-weight:600}
+#pad button.w{border-color:var(--dusk);background:#33203f}
+#trayRow{display:flex;gap:8px;align-items:center;max-width:620px;margin:12px auto 0;flex-wrap:wrap}
+#tray{flex:1 1 160px;display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center;padding:6px 10px;border:1px dashed var(--line);border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--card);font-size:13px;border:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--rose)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.5vw,28px)}
+.checks{list-style:none;padding:0;margin:0 0 14px}
+.checks li{padding:4px 0;color:var(--mute)}.checks li.y{color:var(--ink)}
+.checks li::before{content:"○";display:inline-block;width:1.5em;color:var(--dusk)}.checks li.y::before{content:"✓";color:var(--ok)}
+.meter{height:10px;border-radius:99px;background:var(--bg);overflow:hidden;margin:6px 0}.meter b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--dusk),var(--rose));transition:width .3s}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#panel label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+#panel input{width:100%;min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.amt{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;font-size:clamp(42px,6vw,56px);line-height:1;margin:4px 0}
+.bar{height:6px;border-radius:99px;background:var(--bg);overflow:hidden;margin:12px 0 6px}.bar b{display:block;height:100%;background:var(--rose);width:100%}
+</style>
+<div class="wrap grid">
+<div>
+<canvas id="cv" tabindex="0" aria-label="Klein bottle drawn from four dimensions, with 32 coloured points to tap"></canvas>
+<p class="hint small">Drag sideways to look around · buttons turn it through 4D · tap the coloured points</p>
+<div id="pad"></div>
+<div id="trayRow"><div id="tray"></div><button id="undo">Undo</button><button id="clear">Clear</button></div>
+</div>
+
+<div class="panel" id="panel">
+<section data-v="create">
+<h2>Create your 4D key</h2>
+<p>Turn the bottle with the buttons and tap coloured points, in any order you like. That sequence is your key. Remember it like a PIN.</p>
+<ul class="checks"><li id="r1">At least 6 steps</li><li id="r2">At least 2 point taps</li><li id="r3">At least 1 turn through W (XW, YW or ZW)</li></ul>
+<div class="small">Strength: <span id="bits">0 bits</span></div>
+<div class="meter"><b id="meterB"></b></div>
+<p class="small">Counted as if the steps were random. Real people pick easy patterns, so the device key does the heavy lifting.</p>
+<div class="btns"><button class="pri" id="saveKey" disabled>Save key</button></div>
+</section>
+
+<section data-v="confirm" hidden>
+<h2>Repeat your 4D key</h2>
+<p>Do the same steps again. The device then creates its signing key and locks it with your 4D key.</p>
+<div class="btns"><button class="pri" id="confirmKey">Confirm and register device</button><button id="restart">Start over</button></div>
+<p class="msg" id="cmsg"></p>
+</section>
+
+<section data-v="pay" hidden>
+<h2>Send a payment</h2>
+<form id="payForm">
+<label for="payee">To</label><input type="text" id="payee" value="Rahul Sharma" autocomplete="off">
+<label for="amount">Amount (₹)</label><input type="number" id="amount" value="5000" min="1" step="1" inputmode="numeric">
+<p class="small" style="margin-top:6px">Sample payee and amount.</p>
+<div class="btns"><button class="pri" type="submit">Request payment</button></div>
+</form>
+<p class="small" style="margin-top:14px">The bank answers with a one-time challenge tied to this exact payee and amount.</p>
+</section>
+
+<section data-v="approve" hidden>
+<div class="small">Paying <b id="apPayee" style="color:var(--ink)"></b></div>
+<div class="amt" id="apAmt"></div>
+<div class="bar"><b id="apBar"></b></div>
+<div class="small"><span id="apLeft"></span> · challenge <code id="apCh"></code></div>
+<p style="margin-top:14px">Enter your 4D key on the bottle. Its starting pose comes from this payment's challenge, so your points sit somewhere new every time.</p>
+<div class="btns"><button class="pri" id="approve">Approve with 4D key</button><button id="cancel">Cancel</button></div>
+<p class="msg" id="amsg"></p>
+</section>
+
+<section data-v="done" hidden>
+<h2 id="dTitle"></h2>
+<p id="dText" class="mute"></p>
+<div class="btns"><button class="pri" id="again">New payment</button></div>
+</section>
+
+<section data-v="locked" hidden>
+<h2>Device locked</h2>
+<p class="mute">Five wrong 4D keys in a row. A real app would now ask the bank to re-verify you before the device key could be used again.</p>
+<div class="btns"><button class="pri" id="reset">Reset demo</button></div>
+</section>
+</div>
+</div>
+</main>
+
+<section class="band" id="srv" style="background:var(--deep)">
+<style>
+#srv .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:820px){#srv .grid{grid-template-columns:minmax(0,1fr)}}
+#log{list-style:none;padding:0;margin:0}
+#log li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+#log li b{width:1.4em;flex:none}#log li.y b{color:var(--ok)}#log li.n b{color:var(--bad)}#log li.y span{color:var(--mute)}
+.verdict{font-family:"Inter Tight",Inter,sans-serif;font-size:clamp(28px,4vw,40px);font-weight:600;margin:4px 0 10px}.verdict.y{color:var(--ok)}.verdict.n{color:var(--bad)}
+.lab{display:grid;gap:8px}.lab button{text-align:left;padding:10px 14px}
+.tog{display:flex;gap:12px;align-items:center;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:15px;cursor:pointer}
+.tog input{width:20px;height:20px;flex:none;accent-color:var(--rose)}
+</style>
+<div class="wrap grid">
+<div>
+<h2>Bank server checks</h2>
+<p class="small" id="logHead">Approve a payment to watch the bank verify it.</p>
+<div class="verdict" id="verdict"></div>
+<ul id="log"></ul>
+</div>
+<div>
+<h2>Try to break it</h2>
+<p class="small">Every attack runs into the same five checks.</p>
+<div class="lab">
+<label class="tog" for="mitm"><input type="checkbox" id="mitm"> Attacker changes the payee and amount on the way to the bank</label>
+<button id="replay">Replay the last approved payment</button>
+<button id="skip">Jump the bank's clock 61 seconds ahead</button>
+<button id="tamper">Edit an old receipt in the database</button>
+</div>
+<p class="small" style="margin-top:12px">Or enter a wrong 4D key: the device key stays locked and nothing is sent.</p>
+<p class="msg" id="labMsg"></p>
+</div>
+</div>
+</section>
+
+<section class="band" id="led">
+<style>
+#led .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:end}
+#chain{display:grid;gap:10px;margin-top:14px}
+.blk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.blk .n{font-family:"Inter Tight",Inter,sans-serif;font-size:30px;font-weight:300;color:var(--dusk);grid-row:span 2;min-width:1.2em;text-align:center}
+.blk .s{grid-row:span 2;font-weight:600;font-size:20px;color:var(--ok)}
+.blk.bad{border-color:var(--bad)}.blk.bad .s{color:var(--bad)}
+</style>
+<div class="wrap">
+<div class="top">
+<div><h2>Tamper-proof ledger</h2><p class="mute" style="margin:0">Each approved payment adds a block that holds only a hash of the signed approval, linked to the block before it. Names and amounts stay in the receipt database, off the chain.</p></div>
+<button id="verifyL">Verify ledger</button>
+</div>
+<p class="msg" id="lmsg"></p>
+<div id="chain"></div>
+</div>
+</section>
+
+<section class="band" id="how" style="background:var(--deep)">
+<style>
+#how .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px;margin-top:18px}
+#how h3{color:var(--rose)}#how p{color:var(--mute);margin:0}
+#how .note{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+</style>
+<div class="wrap">
+<h2>How the layers fit</h2>
+<div class="g">
+<div><h3>Your 4D key</h3><p>Up to 12 steps of 4D turns and point taps. It is never stored or sent anywhere. PBKDF2 stretches it 310,000 times into the key that unlocks your device key; production would use Argon2id.</p></div>
+<div><h3>Device key</h3><p>A P-256 signing key made on this device and kept only encrypted under your 4D key. In a real app it lives in the phone's secure chip as a passkey, with a post-quantum ML-DSA signature beside it.</p></div>
+<div><h3>One-time challenge</h3><p>The bank hashes the payee, amount, time and a random nonce. That hash sets the bottle's start pose, goes inside the signed approval and expires after 60 seconds.</p></div>
+<div><h3>Bank checks</h3><p>Known request, never used before, still in time, details unchanged, signed by the registered device. One failure rejects the payment.</p></div>
+<div><h3>Ledger</h3><p>A hash chain of approvals. Editing any old receipt breaks its match with the chain, so changes can't stay hidden.</p></div>
+</div>
+<p class="small note">Everything runs in your browser: the bank server and ledger are simulated on this page, and reloading resets them. Real payments in India must be authenticated by the bank or licensed payment company that holds the account.</p>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const enc=s=>new TextEncoder().encode(s);
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+const rand=n=>crypto.getRandomValues(new Uint8Array(n));
+const sub=window.crypto&&crypto.subtle;
+const sha=async s=>hex(await sub.digest('SHA-256',typeof s==='string'?enc(s):s));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rupee=p=>Number.isFinite(p)?'₹'+(p/100).toLocaleString('en-IN',{maximumFractionDigits:2}):'?';
+const clock=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Klein bottle in 4D ---------- */
+const TAU=Math.PI*2,R=1.5,r=0.65;
+const kb=(u,v)=>[(R+r*Math.cos(v))*Math.cos(u),(R+r*Math.cos(v))*Math.sin(u),r*Math.sin(v)*Math.cos(u/2),r*Math.sin(v)*Math.sin(u/2)];
+const NU=48,NV=24,G=[];
+for(let i=0;i<=NU;i++){G[i]=[];for(let j=0;j<=NV;j++)G[i][j]=kb(i/NU*TAU,j/NV*TAU)}
+const COLS=[['Red','#ff5d5d'],['Orange','#ff9f43'],['Yellow','#ffd93d'],['Green','#4ade80'],['Cyan','#22d3ee'],['Blue','#60a5fa'],['Violet','#c084fc'],['Pink','#f472b6']];
+const SH=['●','▲','■','◆'];
+const NODES=[];
+for(let i=0;i<8;i++)for(let j=0;j<4;j++)NODES.push({i,j,p:kb(i/8*TAU+TAU/16,(j+.5)/4*TAU)});
+
+const PL=[['XY',0,1],['XZ',0,2],['XW',0,3],['YZ',1,2],['YW',1,3],['ZW',2,3]];
+const I4=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const mul=(A,B)=>{const C=new Array(16).fill(0);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=A[i*4+k]*B[k*4+j];C[i*4+j]=s}return C};
+const rot=(a,b,t)=>{const M=I4(),c=Math.cos(t),s=Math.sin(t);M[a*4+a]=c;M[a*4+b]=-s;M[b*4+a]=s;M[b*4+b]=c;return M};
+const STEP=Math.PI/12;
+
+let M=I4(),anim=null,yaw=0.6,pitch=0.45,need=true,flash=null,PN=[];
+let W=0,H=0,S=0,cx=0,cy=0,dpr=1,cyw=1,syw=0,cp=1,sp=0;
+const D4=6,D3=10;
+const cv=$('cv'),ctx=cv.getContext('2d');
+
+function proj(p,A){
+  const x=A[0]*p[0]+A[1]*p[1]+A[2]*p[2]+A[3]*p[3],y=A[4]*p[0]+A[5]*p[1]+A[6]*p[2]+A[7]*p[3],
+        z=A[8]*p[0]+A[9]*p[1]+A[10]*p[2]+A[11]*p[3],w=A[12]*p[0]+A[13]*p[1]+A[14]*p[2]+A[15]*p[3];
+  const f=D4/(D4-w),X=x*f,Y=y*f,Z=z*f;
+  const X2=X*cyw+Z*syw,Z1=-X*syw+Z*cyw,Y2=Y*cp-Z1*sp,Z2=Y*sp+Z1*cp;
+  const g=D3/(D3-Z2);
+  return{x:cx+S*X2*g,y:cy-S*Y2*g,z:Z2,w,g};
+}
+function size(){
+  const b=cv.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);
+  W=b.width;H=b.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  S=Math.min(W,H)/2*0.92/2.4;cx=W/2;cy=H/2;need=true;
+}
+const cvObs=new ResizeObserver(size);cvObs.observe(cv);
+
+const mix=t=>`rgb(${Math.round(143+112*t)},${Math.round(122+21*t)},${Math.round(168-5*t)})`;
+const BC=[0,1,2,3,4,5].map(k=>mix(k/5));
+function current(){
+  if(!anim)return M;
+  const t=Math.min(1,(performance.now()-anim.t0)/anim.d),e=t<.5?2*t*t:1-((-2*t+2)**2)/2;
+  return mul(rot(anim.a,anim.b,anim.s*STEP*e),anim.M0);
+}
+function shape(j,x,y,s,c){
+  ctx.fillStyle=c;ctx.strokeStyle='#1a0f1f';ctx.lineWidth=1.5;ctx.beginPath();
+  if(j===0)ctx.arc(x,y,s,0,TAU);
+  else if(j===1){ctx.moveTo(x,y-s*1.25);ctx.lineTo(x+s*1.15,y+s*.85);ctx.lineTo(x-s*1.15,y+s*.85);ctx.closePath()}
+  else if(j===2)ctx.rect(x-s*.9,y-s*.9,s*1.8,s*1.8);
+  else{ctx.moveTo(x,y-s*1.3);ctx.lineTo(x+s*1.05,y);ctx.lineTo(x,y+s*1.3);ctx.lineTo(x-s*1.05,y);ctx.closePath()}
+  ctx.fill();ctx.stroke();
+}
+function draw(){
+  if(!W)return;
+  const now=performance.now();
+  if(anim&&now-anim.t0>=anim.d){M=anim.M1;anim=null}
+  const A=current();
+  cyw=Math.cos(yaw);syw=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const P=G.map(row=>row.map(p=>proj(p,A)));
+  const paths=[];for(let k=0;k<24;k++)paths.push(new Path2D());
+  const seg=(a,b)=>{
+    const wb=Math.max(0,Math.min(5,Math.round(((a.w+b.w)/2+2.2)/4.4*5)));
+    const db=Math.max(0,Math.min(3,Math.floor(((a.z+b.z)/2+3)/6*4)));
+    const p=paths[wb*4+db];p.moveTo(a.x,a.y);p.lineTo(b.x,b.y);
+  };
+  for(let j=0;j<=NV;j+=2)for(let i=0;i<NU;i++)seg(P[i][j],P[i+1][j]);
+  for(let i=0;i<=NU;i+=2)for(let j=0;j<NV;j++)seg(P[i][j],P[i][j+1]);
+  ctx.lineWidth=1.1;
+  for(let db=0;db<4;db++)for(let wb=0;wb<6;wb++){ctx.strokeStyle=BC[wb];ctx.globalAlpha=.2+db*.24;ctx.stroke(paths[wb*4+db])}
+  PN=NODES.map((n,k)=>Object.assign({k},proj(n.p,A))).sort((a,b)=>a.z-b.z);
+  for(const q of PN){const n=NODES[q.k];ctx.globalAlpha=.45+.55*Math.max(0,Math.min(1,(q.z+3)/6));shape(n.j,q.x,q.y,5+q.g*3.2,COLS[n.i][1])}
+  ctx.globalAlpha=1;
+  if(flash){
+    const t=(now-flash.t)/450;
+    if(t>=1)flash=null;
+    else{const q=PN.find(o=>o.k===flash.k);if(q){ctx.strokeStyle='#fff';ctx.globalAlpha=1-t;ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,10+t*18,0,TAU);ctx.stroke();ctx.globalAlpha=1}}
+  }
+  need=!!anim||!!flash;
+}
+function loop(){if(need)draw();requestAnimationFrame(loop)}
+
+let down=null;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw,pitch,moved:false}});
+cv.addEventListener('pointermove',e=>{
+  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+  if(Math.hypot(dx,dy)>8)down.moved=true;
+  if(down.moved){yaw=down.yaw+dx*.01;if(e.pointerType==='mouse')pitch=Math.max(-1.4,Math.min(1.4,down.pitch+dy*.01));need=true}
+});
+cv.addEventListener('pointerup',e=>{
+  if(!down)return;const d=down;down=null;if(d.moved)return;
+  const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+  let best=null,bs=1e9;
+  for(const q of PN){const dist=Math.hypot(q.x-x,q.y-y);if(dist>28)continue;const sc=dist-q.z*3;if(sc<bs){bs=sc;best=q}}
+  if(best)tapNode(best.k);
+});
+cv.addEventListener('pointercancel',()=>{down=null});
+
+/* ---------- Steps (the 4D key) ---------- */
+let steps=[],mode='create';
+const recording=()=>mode==='create'||mode==='confirm'||mode==='approve';
+$('pad').innerHTML=[1,-1].map(s=>PL.map(([n],k)=>`<button data-k="${k}" data-s="${s}" class="${n.includes('W')?'w':''}" aria-label="Turn ${n} plane ${s>0?'forward':'back'}">${n} ${s>0?'↻':'↺'}</button>`).join('')).join('');
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)turn(+b.dataset.k,+b.dataset.s)});
+function turn(k,s){
+  if(anim){M=anim.M1;anim=null}
+  const[,a,b]=PL[k];
+  anim={a,b,s,M0:M,M1:mul(rot(a,b,s*STEP),M),t0:performance.now(),d:reduce?1:220};
+  need=true;addStep({t:'r',k,s});
+}
+function tapNode(k){flash={k,t:performance.now()};need=true;addStep({t:'p',k})}
+function addStep(st){if(!recording()||steps.length>=12)return;steps.push(st);renderSteps()}
+const stepStr=st=>st.t==='r'?`R${PL[st.k][0]}${st.s>0?'+':'-'}`:`P${NODES[st.k].i}.${NODES[st.k].j}`;
+const keyStr=()=>'4dkey-v1|'+steps.map(stepStr).join(',');
+function chip(st){
+  if(st.t==='r')return`<span class="chip">${PL[st.k][0]} ${st.s>0?'↻':'↺'}</span>`;
+  const n=NODES[st.k];return`<span class="chip"><span style="color:${COLS[n.i][1]}">${SH[n.j]}</span>${COLS[n.i][0]}</span>`;
+}
+function renderSteps(){
+  const t=$('tray');
+  if(!recording())t.innerHTML='<span class="small">Not recording</span>';
+  else if(!steps.length)t.innerHTML=`<span class="small">${mode==='approve'?'Enter your 4D key':'Your steps appear here'}</span>`;
+  else t.innerHTML=mode==='approve'?steps.map(()=>'<span class="dot"></span>').join(''):steps.map(chip).join('');
+  if(mode==='create')renderReq();
+}
+function renderReq(){
+  const taps=steps.filter(s=>s.t==='p').length,wt=steps.some(s=>s.t==='r'&&PL[s.k][0].includes('W'));
+  const q=[steps.length>=6,taps>=2,wt];
+  ['r1','r2','r3'].forEach((id,i)=>$(id).classList.toggle('y',q[i]));
+  const bits=Math.round(steps.length*Math.log2(44));
+  $('bits').textContent=bits?`about ${bits} bits, like a ${Math.round(bits/Math.log2(10))}-digit PIN`:'0 bits';
+  $('meterB').style.width=Math.min(100,bits/66*100)+'%';
+  $('saveKey').disabled=!q.every(Boolean);
+}
+$('undo').onclick=()=>{steps.pop();renderSteps()};
+$('clear').onclick=()=>{steps=[];renderSteps()};
+
+function view(v){
+  mode=v;steps=[];
+  document.querySelectorAll('#panel section').forEach(s=>{s.hidden=s.dataset.v!==v});
+  ['cmsg','amsg'].forEach(i=>{$(i).textContent='';$(i).className='msg'});
+  $('approve').disabled=false;$('confirmKey').disabled=false;
+  renderSteps();
+}
+const status=(t,c)=>{$('statusText').textContent=t;$('status').className=c||''};
+const amsg=(t,c)=>{$('amsg').textContent=t;$('amsg').className='msg '+(c||'')};
+const lab=(t,c)=>{$('labMsg').textContent=t;$('labMsg').className='msg '+(c||'')};
+
+/* ---------- Device key ---------- */
+let dev=null,temp=null;
+async function deriveK(g,salt){
+  const base=await sub.importKey('raw',enc(g),'PBKDF2',false,['deriveKey']);
+  return sub.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function register(g){
+  const salt=rand(16),iv=rand(12),k=await deriveK(g,salt);
+  const pair=await sub.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const p8=new Uint8Array(await sub.exportKey('pkcs8',pair.privateKey));
+  const wrapped=await sub.encrypt({name:'AES-GCM',iv},k,p8);p8.fill(0);
+  const spki=await sub.exportKey('spki',pair.publicKey);
+  dev={salt,iv,wrapped,fails:0};
+  await server.register(spki);
+}
+async function unlock(g){
+  const k=await deriveK(g,dev.salt);
+  const p8=new Uint8Array(await sub.decrypt({name:'AES-GCM',iv:dev.iv},k,dev.wrapped));
+  try{return await sub.importKey('pkcs8',p8,{name:'ECDSA',namedCurve:'P-256'},false,['sign'])}finally{p8.fill(0)}
+}
+
+/* ---------- Simulated bank server ---------- */
+const server={pub:null,fp:'',skew:0,reqs:new Map(),used:new Set(),
+  now(){return Date.now()+this.skew},
+  async register(spki){this.pub=await sub.importKey('spki',spki,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);this.fp=await sha(spki)},
+  async request(payee,amount){
+    const nonce=hex(rand(16)),issuedAt=this.now(),expiresAt=issuedAt+60000;
+    const challenge=await sha(`${payee}|${amount}|${issuedAt}|${nonce}`);
+    const rq={payee,amount,nonce,issuedAt,expiresAt,challenge};this.reqs.set(nonce,rq);return rq;
+  },
+  async verify(ap){
+    let p={};try{p=JSON.parse(ap.payload)}catch(e){}
+    const rq=this.reqs.get(p.nonce);
+    let sigOk=false;try{sigOk=await sub.verify({name:'ECDSA',hash:'SHA-256'},this.pub,ap.sig,enc(ap.payload))}catch(e){}
+    const c=[
+      ['Request was issued by this bank',!!rq,'the bank never issued this request'],
+      ['Never used before (no replay)',!!rq&&!this.used.has(p.nonce),'this approval was already used'],
+      ['Approved within 60 seconds',!!rq&&this.now()<=rq.expiresAt,'the 60-second window had passed'],
+      ['Payee and amount match the request',!!rq&&p.payee===rq.payee&&p.amount===rq.amount&&p.challenge===rq.challenge,'the payee or amount was changed'],
+      ['Signed by the registered device key',sigOk,"the signature doesn't match the registered device"]
+    ];
+    const ok=c.every(x=>x[1]);if(ok)this.used.add(p.nonce);
+    return{ok,c,p};
+  }
+};
+
+/* ---------- Ledger (hash chain) ---------- */
+const ledger={blocks:[],receipts:[],st:[],
+  async init(){const b={i:0,t:Date.now(),ah:'genesis',prev:'0'.repeat(64)};b.hash=await sha(`${b.i}|${b.t}|${b.ah}|${b.prev}`);this.blocks=[b];this.st=[true];this.render()},
+  async add(payload,sig){
+    const sh=hex(sig),ah=await sha(payload+'|'+sh),prev=this.blocks[this.blocks.length-1];
+    const b={i:this.blocks.length,t:server.now(),ah,prev:prev.hash};
+    b.hash=await sha(`${b.i}|${b.t}|${b.ah}|${b.prev}`);
+    const p=JSON.parse(payload);
+    this.blocks.push(b);this.receipts.push({payee:p.payee,amount:p.amount,payload,sig:sh,edited:false});this.st.push(true);this.render();
+  },
+  async verify(){
+    const st=[true];
+    for(let k=1;k<this.blocks.length;k++){
+      const b=this.blocks[k],rc=this.receipts[k-1];
+      const h=await sha(`${b.i}|${b.t}|${b.ah}|${b.prev}`),rh=await sha(rc.payload+'|'+rc.sig);
+      st.push(h===b.hash&&b.prev===this.blocks[k-1].hash&&rh===b.ah);
+    }
+    this.st=st;this.render();
+    const bad=st.map((g,i)=>g?0:i).filter(Boolean),m=$('lmsg');
+    if(this.blocks.length<2){m.textContent='No payments yet. The chain holds only its first block.';m.className='msg'}
+    else if(!bad.length){m.textContent=`All ${this.blocks.length-1} receipts match the chain.`;m.className='msg ok'}
+    else{m.textContent=`Block ${bad.join(', ')} no longer matches its receipt. Someone edited the record.`;m.className='msg bad'}
+  },
+  render(){
+    $('chain').innerHTML=this.blocks.slice().reverse().map(b=>{
+      const rc=this.receipts[b.i-1],good=this.st[b.i];
+      const what=b.i===0?'First block':`Receipt: ${esc(rc.payee)} · ${rupee(rc.amount)}${rc.edited?' (edited)':''}`;
+      const chainTxt=b.i===0?`hash ${b.hash.slice(0,20)}…`:`on chain: approval ${b.ah.slice(0,12)}… · prev ${b.prev.slice(0,10)}… · hash ${b.hash.slice(0,10)}…`;
+      return`<div class="blk${good?'':' bad'}"><div class="n">${b.i}</div><div><b>${what}</b> <span class="small">${clock(b.t)}</span></div><div class="s">${good?'✓':'✗'}</div><div><code>${chainTxt}</code></div></div>`;
+    }).join('');
+  }
+};
+
+/* ---------- Flows ---------- */
+$('saveKey').onclick=()=>{temp=keyStr();M=I4();need=true;view('confirm')};
+$('restart').onclick=()=>{temp=null;M=I4();need=true;view('create')};
+$('confirmKey').onclick=async()=>{
+  const m=$('cmsg');
+  if(keyStr()!==temp){m.className='msg bad';m.textContent="That didn't match. Try again, or start over.";steps=[];renderSteps();return}
+  $('confirmKey').disabled=true;m.className='msg';m.textContent='Creating and locking the device key…';
+  try{await register(temp);temp=null;view('pay');status('Device key ready · '+server.fp.slice(0,8),'ok')}
+  catch(err){m.className='msg bad';m.textContent='Could not create the key: '+err.message;$('confirmKey').disabled=false}
+};
+
+let req=null,last=null,timer=null;
+function tick(){
+  if(!req)return;const left=Math.max(0,req.expiresAt-server.now());
+  $('apBar').style.width=(left/600)+'%';$('apLeft').textContent=left?Math.ceil(left/1000)+' s left':'Expired';
+}
+$('payForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!dev)return;
+  const payee=$('payee').value.trim()||'Payee',amount=Math.round(parseFloat($('amount').value)*100);
+  if(!(amount>0)){$('amount').focus();return}
+  req=await server.request(payee,amount);
+  const b=unhex(req.challenge);let A=I4();
+  PL.forEach(([,a,c],k)=>{A=mul(rot(a,c,(b[k]%24)*STEP),A)});
+  M=A;anim=null;need=true;
+  view('approve');
+  $('apPayee').textContent=payee;$('apAmt').textContent=rupee(amount);$('apCh').textContent=req.challenge.slice(0,16)+'…';
+  clearInterval(timer);tick();timer=setInterval(tick,250);
+});
+$('approve').onclick=async()=>{
+  if(!req)return;
+  if(!steps.length){amsg('Enter your 4D key on the bottle first.','bad');return}
+  const btn=$('approve');btn.disabled=true;amsg('Unlocking device key…');
+  let key;
+  try{key=await unlock(keyStr())}
+  catch(err){
+    dev.fails++;steps=[];renderSteps();btn.disabled=false;
+    if(dev.fails>=5){clearInterval(timer);req=null;view('locked');status('Device locked','bad');return}
+    amsg(`Wrong 4D key. Nothing was sent. ${5-dev.fails} ${5-dev.fails===1?'try':'tries'} left.`,'bad');return;
+  }
+  dev.fails=0;
+  const rq=req;
+  const payload=JSON.stringify({v:1,payee:rq.payee,amount:rq.amount,currency:'INR',nonce:rq.nonce,challenge:rq.challenge,issuedAt:rq.issuedAt,expiresAt:rq.expiresAt});
+  const sig=await sub.sign({name:'ECDSA',hash:'SHA-256'},key,enc(payload));
+  const mitm=$('mitm').checked;let sent={payload,sig};
+  if(mitm){const p=JSON.parse(payload);p.payee='Unknown account 7731';p.amount*=10;sent={payload:JSON.stringify(p),sig}}
+  const res=await server.verify(sent);
+  showLog(res,mitm?'Approval changed in transit':'Your approval');
+  if(res.ok){last={payload,sig};await ledger.add(payload,sig)}
+  clearInterval(timer);req=null;view('done');
+  if(res.ok){$('dTitle').textContent=`${rupee(rq.amount)} sent to ${rq.payee}`;$('dText').textContent=`All five bank checks passed. The approval is now block ${ledger.blocks.length-1} on the ledger.`}
+  else{$('dTitle').textContent='Bank rejected this approval';const f=res.c.filter(x=>!x[1]).map(x=>x[2]);$('dText').textContent='Rejected because '+f.join(' and ')+'. No money moved.'}
+};
+$('cancel').onclick=()=>{clearInterval(timer);req=null;view('pay')};
+$('again').onclick=()=>view('pay');
+$('reset').onclick=()=>location.reload();
+
+function showLog(res,title){
+  $('logHead').textContent=`${title} · ${res.p.payee?res.p.payee+' · '+rupee(res.p.amount):'unreadable'} · bank time ${clock(server.now())}`;
+  const v=$('verdict');v.textContent=res.ok?'Accepted':'Rejected';v.className='verdict '+(res.ok?'y':'n');
+  $('log').innerHTML=res.c.map(([t,ok])=>`<li class="${ok?'y':'n'}"><b>${ok?'✓':'✗'}</b><span>${esc(t)}</span></li>`).join('');
+}
+$('replay').onclick=async()=>{
+  if(!last){lab('Approve a payment first, then replay it.','');return}
+  const res=await server.verify(last);showLog(res,'Replayed approval');
+  lab(res.ok?'The replay went through.':'Replay blocked: that approval was already used once.',res.ok?'ok':'bad');
+};
+$('skip').onclick=()=>{
+  server.skew+=61000;tick();
+  lab(req?"The bank's clock jumped 61 s. This payment's challenge has expired, so approving it now will fail.":"The bank's clock jumped 61 s. Any payment you start now gets a fresh 60-second challenge.",'');
+};
+$('tamper').onclick=async()=>{
+  if(!ledger.receipts.length){lab('Approve a payment first so there is a receipt to edit.','');return}
+  const rc=ledger.receipts[0],p=JSON.parse(rc.payload);
+  p.amount*=100;rc.payload=JSON.stringify(p);rc.amount=p.amount;rc.edited=true;
+  lab(`Receipt 1 quietly changed to ${rupee(p.amount)}. The ledger check below catches it.`,'bad');
+  await ledger.verify();
+};
+$('verifyL').onclick=()=>ledger.verify();
+
+function start(d){
+  if(d&&d.payee)$('payee').value=d.payee;
+  if(d&&d.amount)$('amount').value=d.amount;
+  view('create');
+  if(!sub){$('panel').insertAdjacentHTML('afterbegin','<p class="msg bad">This browser has no Web Crypto, so keys can\'t be created here.</p>');}
+  else ledger.init();
+  requestAnimationFrame(loop);
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({payee:$('payee').value,amount:$('amount').value}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>

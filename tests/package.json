@@ -1,0 +1,2 @@
+{ "name": "fourd-tests", "private": true, "type": "module",
+  "dependencies": { "@node-rs/argon2": "^2.0.2", "@electric-sql/pglite": "^0.2.17" } }

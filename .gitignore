@@ -1,0 +1,13 @@
+node_modules/
+vendor/
+composer.lock
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.egg-info/
+tests/e2e/pad.png
+tests/vectors/*.tmp
+.DS_Store
+.env

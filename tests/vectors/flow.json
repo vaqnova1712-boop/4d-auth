@@ -1,0 +1,60 @@
+{
+  "rpId": "localhost",
+  "origin": "http://localhost:8790",
+  "userId": "user-1",
+  "register": {
+    "gesture": "4dkey-v1|RXW+,P1.1,P5.0,RYW-,P7.3,RXY+",
+    "credential": {
+      "id": "U_3WSGZXOJWWfg7eqBRpLxsDmuCMWVwJN1HnlwoKKFU",
+      "rawId": "U_3WSGZXOJWWfg7eqBRpLxsDmuCMWVwJN1HnlwoKKFU",
+      "type": "public-key",
+      "response": {
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiR2VIZldlbl9maUhsQXVNbFQ0ZVczTmFvVmlNYmJaVzZqQ19JN2VGM1I5YyIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODc5MCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticatorData": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2NFAAAAAQECAwQFBgcIAQIDBAUGBwgAIFP91khmVziVln4O3qgUaS8bA5rgjFlcCTdR55cKCihVpQECAyYgASFYILDSDSaPIixgISPyZN_4fBHW23Z8twEg3LmZqm0Cz5MyIlggCLSN9aaqJzwMm1ZylB3b-vpA7G8uj31EDuITHV33LuI",
+        "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsNINJo8iLGAhI_Jk3_h8Edbbdny3ASDcuZmqbQLPkzIItI31pqonPAybVnKUHdv6-kDsby6PfUQO4hMdXfcu4g",
+        "publicKeyAlgorithm": -7,
+        "transports": [
+          "internal"
+        ]
+      }
+    }
+  },
+  "approve": {
+    "txId": "86c262a9-9c4b-44be-a694-cd4b2ced0206",
+    "gesture": "4dkey-v1|RXW+,P1.1,P5.0,RYW-,P7.3,RXY+",
+    "credential": {
+      "id": "U_3WSGZXOJWWfg7eqBRpLxsDmuCMWVwJN1HnlwoKKFU",
+      "rawId": "U_3WSGZXOJWWfg7eqBRpLxsDmuCMWVwJN1HnlwoKKFU",
+      "type": "public-key",
+      "response": {
+        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiSlJPTFFwZjBlWDd0WDZDcFd0N0E2dE1US1hwRzJURXRET1J4OWlib0F2USIsIm9yaWdpbiI6Imh0dHA6Ly9sb2NhbGhvc3Q6ODc5MCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+        "authenticatorData": "SZYN5YgOjGh0NBcPZHZgW4_krrmihjLHmVzzuoMdl2MFAAAAAw",
+        "signature": "MEUCIQD4tAlz2XkLybb7z1ZpiJYTiYWVBDKIitJswFxmJ65QcQIgfoZa_z9PMf3T12pPzVRKEF1c2BRUvCsbLkiNO08HjN4",
+        "userHandle": "dXNlci0x"
+      }
+    }
+  },
+  "tx": {
+    "id": "86c262a9-9c4b-44be-a694-cd4b2ced0206",
+    "userId": "user-1",
+    "payee": "Rahul Sharma",
+    "amount": 500000,
+    "currency": "INR",
+    "nonce": "8072fa3c8cf20a40d4c06f614cd8c19b",
+    "issuedAt": 1797754693508,
+    "expiresAt": 1797754753508,
+    "status": "pending"
+  },
+  "credential": {
+    "id": "U_3WSGZXOJWWfg7eqBRpLxsDmuCMWVwJN1HnlwoKKFU",
+    "userId": "user-1",
+    "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsNINJo8iLGAhI_Jk3_h8Edbbdny3ASDcuZmqbQLPkzIItI31pqonPAybVnKUHdv6-kDsby6PfUQO4hMdXfcu4g",
+    "alg": -7,
+    "signCount": 0,
+    "transports": [
+      "internal"
+    ],
+    "createdAt": 1797754693499
+  },
+  "expectedApprovalHash": "6a7f4ef1efa47c0d72ee55d1f31f9d919294dfdf0d7d31bf25e729c14fbd8e4a"
+}

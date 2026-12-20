@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  node-e2e:
+    name: Node + real passkeys (Chrome)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        store: [memory, pg]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: (cd packages/next && npm install) && (cd tests && npm install)
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Run end-to-end tests
+        run: |
+          STORE=${{ matrix.store }} node tests/e2e/server.mjs &
+          sleep 3
+          python tests/e2e/run.py
+
+  python:
+    name: Python package
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.9', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ matrix.python }}' }
+      - run: pip install -e "packages/python[all]" httpx
+      - run: python packages/python/tests/test_flow.py
+
+  php:
+    name: PHP core
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ matrix.php }}', extensions: openssl }
+      - run: php packages/laravel/tests/flow_test.php

@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>4D Auth e2e</title></head>
+<body style="background:#1a0f1f;margin:0;padding:16px;max-width:480px">
+<fourd-pad id="pad" mode="create"></fourd-pad>
+<script type="module">
+import { createFourDClient } from '/packages/pad/src/index.js';
+window.c1 = createFourDClient({ baseUrl: '/api/4d' });
+window.c2 = createFourDClient({ baseUrl: '/api/4d', headers: { 'x-user': 'user-2' } });
+window.ready = true;
+</script>
+</body></html>
